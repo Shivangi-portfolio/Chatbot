@@ -62,20 +62,53 @@ $('suggestions').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){pr
 promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
 promptEl.addEventListener('input',()=>{promptEl.style.height='auto';promptEl.style.height=Math.min(promptEl.scrollHeight,110)+'px';});
 
+async function requestModel(model, conversation) {
+ const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+  method:'POST',
+  headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Mehfil AI'},
+  body:JSON.stringify({model,messages:[{role:'system',content:systemPrompts[style]},...conversation],temperature:0.75,max_tokens:1100,provider:{allow_fallbacks:true}})
+ });
+ let data={};
+ try { data=await response.json(); } catch { data={}; }
+ if(!response.ok) {
+  const error=new Error(data.error?.message || 'OpenRouter request failed (HTTP '+response.status+').');
+  error.status=response.status; error.code=data.error?.code; throw error;
+ }
+ const answer=data.choices?.[0]?.message?.content;
+ if(!answer) throw new Error('Model ne khaali jawab bheja. Doosra free model try kijiye.');
+ return answer;
+}
+
 form.addEventListener('submit',async e=>{
  e.preventDefault(); const text=promptEl.value.trim(); if(!text||busy)return;
  if(!apiKey){dialog.showModal();$('apiKey').focus();return;}
- if(!selectedModel){showNotice('Maazrat, abhi free model list load nahi hui. Settings mein Refresh list dabaiye.');return;}
- addMessage('user',text); promptEl.value='';promptEl.style.height='auto'; history.push({role:'user',content:text}); setBusy(true);
+ if(!selectedModel){showNotice('Maazrat, free model list abhi load nahi hui. Settings mein Refresh list dabaiye.');return;}
+ addMessage('user',text); promptEl.value='';promptEl.style.height='auto';
+ const conversation=[...history,{role:'user',content:text}]; history.push({role:'user',content:text}); setBusy(true);
  try {
-  const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Mehfil AI'},body:JSON.stringify({model:selectedModel,messages:[{role:'system',content:systemPrompts[style]},...history],temperature:0.75,max_tokens:1100})});
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error?.message || 'OpenRouter request failed ('+response.status+').');
-  const answer=data.choices?.[0]?.message?.content;
-  if(!answer) throw new Error('Model ne khaali jawab bheja. Doosra free model try kijiye.');
+  const alternatives=freeModels.map(m=>m.id).filter(id=>id!==selectedModel);
+  const candidates=[selectedModel,...alternatives.slice(0,3)];
+  let answer=null, lastError=null, usedModel=selectedModel;
+  for(let i=0;i<candidates.length;i++){
+   try { answer=await requestModel(candidates[i],conversation); usedModel=candidates[i]; break; }
+   catch(error){
+    lastError=error;
+    if(error.status===401 || error.status===403 || error.status===402) break;
+    if(error.status===400 && !/provider|temporar|unavailable|rate|capacity/i.test(error.message)) break;
+   }
+  }
+  if(!answer) throw lastError || new Error('No free model could answer right now.');
+  if(usedModel!==selectedModel){selectedModel=usedModel;$('modelSelect').value=usedModel;showNotice('Ek chhoti si model switch hui — ab guftagu jaari hai. 😊');}
   history.push({role:'assistant',content:answer}); addMessage('assistant',answer);
  } catch(error) {
-  history.pop(); showNotice('Haye, connection mein thodi dikkat aa gayi: '+error.message+'\n\nSettings mein API key check karein, ya koi doosra free model select karke dobara koshish karein.');
+  history.pop();
+  let advice='Thodi der baad dobara try karein.';
+  if(error.status===401) advice='API key invalid hai. OpenRouter se key dobara copy karke Settings mein paste karein.';
+  else if(error.status===402) advice='OpenRouter account par usage/credits restriction ho sakti hai. Account limits check karein.';
+  else if(error.status===403) advice='API key permissions ya model access restricted ho sakta hai. OpenRouter key settings check karein.';
+  else if(error.status===429) advice='Free model ki rate limit hit ho gayi. Kuch der baad try karein.';
+  else if(error.status>=500 || /provider returned error/i.test(error.message)) advice='Selected provider filhaal unavailable hai. Mehfil ne alternate free models bhi try kiye. Kuch der baad phir koshish karein.';
+  showNotice('Haye, OpenRouter se jawab nahi aa saka.\n\nDetails: '+error.message+'\n\n'+advice+'\n\nAgar issue jaari rahe, Settings mein doosra free model select karein.');
  } finally {setBusy(false);promptEl.focus();}
 });
 
