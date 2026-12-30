@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="Mehfil — your thoughtful AI companion with a little Lucknowi tehzeeb.">
+  <title>Mehfil — A little tehzeeb. A lot of intelligence.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Mehfil home"><span class="brand-mark">م</span><span>mehfil<span class="brand-dot">.</span></span></a>
+    <div class="topbar-right"><span class="availability"><i></i> YOUR AI COMPANION</span><button class="settings-button" id="settingsOpen"><span>⚙</span> Settings</button></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span></span> INTELLIGENCE, WITH TEHZEEB</div>
+      <h1>Har baat ka<br><em>ek andaaz.</em></h1>
+      <p class="intro-copy">A little wisdom, a little warmth, and that unmistakable Lucknowi andaaz. Baat shuru karein?</p>
+      <div class="trust-row"><span>✦ Thoughtful answers</span><span>✦ Hinglish & Urdu warmth</span><span>✦ Powered by OpenRouter</span></div>
+    </section>
+    <section class="chat-card" aria-label="Chat with Mehfil">
+      <div class="chat-top">
+        <div class="assistant-identity"><div class="avatar-wrap"><canvas id="orb" aria-label="Animated 3D Mehfil orb"></canvas><span class="avatar-status"></span></div><div><div class="assistant-name">Mehfil <span class="verified">✦</span></div><div class="assistant-subtitle"><span class="live-dot"></span> Aapki khidmat mein, hamesha</div></div></div>
+        <div class="chat-top-actions"><span class="model-pill" id="modelBadge">FREE MODEL</span><button class="icon-button" id="clearChat" title="New conversation" aria-label="New conversation">↻</button></div>
+      </div>
+      <div class="chat-messages" id="messages" aria-live="polite">
+        <div class="date-divider"><span>YOUR MEHFIL BEGINS HERE</span></div>
+        <article class="message assistant-message"><div class="message-avatar">م</div><div class="bubble-wrap"><div class="bubble">Adaab! ✨<br><br>Kaise mizaaj hain aapke? Main Mehfil — aapka AI humsafar. Koi sawaal ho, koi idea ho, ya bas yunhi guftagu ka dil ho… farmaaiye janaab, hum sun rahe hain. 😊</div><div class="message-time">Just now</div></div></article>
+        <div class="suggestions" id="suggestions"><button>Data analyst banne ka roadmap batao</button><button>Ek zabardast productivity tip do</button><button>Lucknow ki tehzeeb ke baare mein batao</button></div>
+      </div>
+      <div class="typing" id="typing" hidden><span></span><span></span><span></span><small>Mehfil soch raha hai…</small></div>
+      <form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Apni baat kahiye… (Shift + Enter for new line)" aria-label="Your message"></textarea><button class="send-button" id="sendButton" type="submit" aria-label="Send message"><span>➤</span></button></form>
+      <div class="composer-footer"><span><kbd>↵</kbd> to send <span class="footer-sep">·</span> <kbd>⇧ ↵</kbd> new line</span><span>Made with <b>♥</b> & tehzeeb</span></div>
+    </section>
+    <footer class="page-footer"><span>MEHFIL AI <span>© 2026</span></span><span>BAAT MEIN NARMI. SOCH MEIN GEHRAI.</span></footer>
+  </main>
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="settings-head"><div><div class="eyebrow">PERSONALISE YOUR MEHFIL</div><h2>Connection settings</h2></div><button class="icon-button" aria-label="Close settings">×</button></form>
+    <div class="settings-body">
+      <label for="apiKey">OpenRouter API key</label><input id="apiKey" type="password" placeholder="sk-or-v1-…" autocomplete="off">
+      <p class="hint">Your key stays in this browser session only. It is never written into the website files or sent anywhere except OpenRouter.</p>
+      <div class="model-row"><label for="modelSelect">Free model</label><button type="button" class="text-button" id="refreshModels">↻ Refresh list</button></div>
+      <select id="modelSelect"><option value="">Loading free models…</option></select>
+      <p class="hint" id="modelHint">Free models can change availability or rate limits. Refresh to see the current list.</p>
+      <label for="styleSelect">Conversation style</label><select id="styleSelect"><option value="balanced">Lucknowi Hinglish (recommended)</option><option value="moreHindi">More Hindi / Urdu</option><option value="professional">Professional Hinglish</option></select>
+      <button type="button" class="save-button" id="saveSettings">Save settings</button>
+      <p class="security-note">🔒 Never paste your API key into a public GitHub file. For a public production app, connect a server-side proxy and keep the key in a private environment variable.</p>
+    </div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body></html>
